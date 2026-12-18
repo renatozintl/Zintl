@@ -1,0 +1,45 @@
+# Delphi / Native Build Artifacts
+*.exe
+*.dll
+*.bpl
+*.dcp
+*.dcu
+*.dcuil
+*.obj
+*.o
+*.res
+*.map
+*.rsm
+*.drc
+*.tds
+*.ilc
+*.ild
+*.ilf
+*.ils
+*.pdi
+*.local
+*.identcache
+*.projdata
+*.tvsconfig
+*.dsk
+*.stat
+*.~*
+__history/
+__recovery/
+dcu/
+bin/
+Win32/
+Win64/
+
+# Runtime / User Portable Configs & Local Data
+ZTail.json
+*.db
+*.sqlite
+*.sqlite3
+
+# OS / Editor
+Thumbs.db
+Desktop.ini
+.DS_Store
+.vscode/
+.idea/

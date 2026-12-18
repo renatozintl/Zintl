@@ -1,0 +1,8 @@
+2026-12-18 16:20:00.102 [INFO] ZTail Service started successfully on port 8080 (environment=production)
+2026-12-18 16:20:01.215 [DEBUG] Loaded configuration profile: Padrao (Logs Gerais)
+2026-12-18 16:20:02.450 [INFO] HTTP POST /api/v1/orders 201 OK payload={"orderId":9842,"customer":{"name":"Renato Silva","tier":"enterprise"},"items":[{"sku":"ZTL-01","qty":2,"price":149.90},{"sku":"ZTL-02","qty":1,"price":59.00}],"paid":true}
+2026-12-18 16:20:03.811 [WARN] Latencia acima do limite (842ms) na consulta ao banco de dados principal
+2026-12-18 16:20:04.129 [DEBUG] SOAP Response: <Envelope xmlns="http://schemas.xmlsoap.org/soap/envelope/"><Body><AuthResult status="OK"><User id="42">Renato</User><Permissions><Role>Admin</Role><Role>Auditor</Role></Permissions></AuthResult></Body></Envelope>
+2026-12-18 16:20:05.500 [ERROR] Falha na integracao de pagamento: Timeout after 5000ms {"txId":"TX-2026-991","gateway":"pix-primary","retryCount":3,"recoverable":true}
+2026-12-18 16:20:06.002 [FATAL] Unhandled exception in WorkerThread#4: Connection pool exhausted - iniciando failover
+2026-12-18 16:20:06.890 [INFO] Failover concluido com sucesso - reconectado ao replica-02 (CONNECTED)
