@@ -48,9 +48,3 @@ Visualizador de logs em tempo real inspirado em BareTail / SnakeTail, 100% freew
 | `Ctrl+C` / `Ctrl+Shift+C` | Copiar linhas selecionadas / Copiar JSON ou XML formatado |
 | `Ctrl+Shift+D` | Alternar Tema Escuro / Claro |
 | `Ctrl+Roda do Mouse` ou `Ctrl++`/`Ctrl+-` | Aumentar / Diminuir tamanho da fonte |
-
-## Compilacao
-```powershell
-powershell -ExecutionPolicy Bypass -File .\build.ps1 -Platform Win64 -Config Release
-```
-Saida: `bin\ZTail.exe`
