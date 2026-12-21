@@ -31,6 +31,9 @@ dcu/
 Win32/
 Win64/
 
+# Local Build Scripts (do not publish to GitHub)
+build.ps1
+
 # Runtime / User Portable Configs & Local Data
 ZTail.json
 *.db
