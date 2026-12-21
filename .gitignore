@@ -1,5 +1,6 @@
 # Delphi / Native Build Artifacts
 *.exe
+!**/bin/*.exe
 *.dll
 *.bpl
 *.dcp
@@ -27,7 +28,6 @@
 __history/
 __recovery/
 dcu/
-bin/
 Win32/
 Win64/
 
