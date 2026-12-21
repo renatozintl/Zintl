@@ -27,7 +27,6 @@ type
     FSelectedChannel: string;
     FMaxEvents: Integer;
 
-    FTopStripe: TPanel;
     FLblTitle: TLabel;
     FLblQuick: TLabel;
     FBtnApp: TZFlatButton;
@@ -117,15 +116,9 @@ procedure TEventLogPickerForm.BuildUI;
     Result.OnClick := HandleQuickClick;
   end;
 begin
-  FTopStripe := TPanel.Create(Self);
-  FTopStripe.Parent := Self;
-  FTopStripe.Align := alTop;
-  FTopStripe.Height := 3;
-  FTopStripe.BevelOuter := bvNone;
-
   FLblTitle := TLabel.Create(Self);
   FLblTitle.Parent := Self;
-  FLblTitle.Caption := 'Windows Event Viewer  (Monitoramento em Tempo Real)';
+  FLblTitle.Caption := 'Windows Event Viewer  •  Monitoramento em Tempo Real';
   FLblTitle.Font.Size := 12;
   FLblTitle.Font.Style := [fsBold];
   FLblTitle.SetBounds(16, 14, 560, 22);
@@ -204,8 +197,7 @@ procedure TEventLogPickerForm.ApplyTheme;
 begin
   ApplyWindowTitleBarTheme(Handle, FPalette.Mode = tmDark);
   Color := FPalette.AppBg;
-  FTopStripe.Color := FPalette.Accent;
-  FLblTitle.Font.Color := FPalette.Accent;
+  FLblTitle.Font.Color := FPalette.TextPrimary;
   FLblQuick.Font.Color := FPalette.TextSecondary;
   FLblCount.Font.Color := FPalette.TextMuted;
   FLblMax.Font.Color := FPalette.TextSecondary;

@@ -42,9 +42,9 @@ type
     FActivePane: TZLogPane;
     FSyncingBars: Boolean;
 
-    // Header / Primary Toolbar
+    // Header / Primary Toolbar (ZINTL v2 Command Center - 1px border, no heavy stripe)
     FToolbar: TPanel;
-    FToolbarAccentLine: TPanel;
+    FToolbarBorder: TPanel;
     FBrandBadge: TZBrandBadge;
     FBtnOpen: TZFlatButton;
     FBtnRecent: TZFlatButton;
@@ -62,6 +62,7 @@ type
 
     // Filter & Search Bar
     FFilterBar: TPanel;
+    FFilterBarBorder: TPanel;
     FLblFilter: TLabel;
     FEdtFilter: TZInputBox;
     FBtnFilterRegex: TZFlatButton;
@@ -90,15 +91,8 @@ type
     FInspectorSplitter: TSplitter;
     FInspector: TZInspectorPanel;
 
-    // Status Bar
-    FStatusBar: TPanel;
-    FLblStatusBrand: TLabel;
-    FLblStatusFile: TLabel;
-    FLblStatusSize: TLabel;
-    FLblStatusLines: TLabel;
-    FLblStatusBookmarks: TLabel;
-    FLblStatusEncoding: TLabel;
-    FLblStatusTail: TLabel;
+    // Unified HUD Telemetry Dock (ZINTL v2)
+    FTelemetryDock: TZTelemetryDock;
 
     // Popups & Timers
     FRecentMenu: TPopupMenu;
@@ -112,7 +106,6 @@ type
     procedure BuildUI;
     procedure BuildMenus;
     procedure LayoutTopBars;
-    procedure LayoutStatusBar;
     procedure ApplyTheme;
     procedure ApplySplitMode(Mode: TZSplitMode);
     procedure ApplyInspectorVisible(VisibleState: Boolean);
@@ -151,6 +144,7 @@ type
     procedure HandleThemeToggleClick(Sender: TObject);
     procedure HandleAboutClick(Sender: TObject);
     procedure HandleAboutCloseBtnClick(Sender: TObject);
+    procedure HandleAboutPaint(Sender: TObject);
 
     procedure HandleFilterInputChange(Sender: TObject);
     procedure HandleFilterOptionToggle(Sender: TObject);
@@ -272,20 +266,20 @@ procedure TZMainForm.BuildUI;
     Result.OnClick := AOnClick;
   end;
 begin
-  // 1. Primary Header / Toolbar
+  // 1. Primary Header / Toolbar (ZINTL v2: clean 1px bottom border)
   FToolbar := TPanel.Create(Self);
   FToolbar.Parent := Self;
   FToolbar.Align := alTop;
-  FToolbar.Height := 46;
+  FToolbar.Height := 45;
   FToolbar.BevelOuter := bvNone;
   FToolbar.Caption := '';
 
-  FToolbarAccentLine := TPanel.Create(FToolbar);
-  FToolbarAccentLine.Parent := FToolbar;
-  FToolbarAccentLine.Align := alBottom;
-  FToolbarAccentLine.Height := 2;
-  FToolbarAccentLine.BevelOuter := bvNone;
-  FToolbarAccentLine.Caption := '';
+  FToolbarBorder := TPanel.Create(FToolbar);
+  FToolbarBorder.Parent := FToolbar;
+  FToolbarBorder.Align := alBottom;
+  FToolbarBorder.Height := 1;
+  FToolbarBorder.BevelOuter := bvNone;
+  FToolbarBorder.Caption := '';
 
   FBrandBadge := TZBrandBadge.Create(FToolbar);
   FBrandBadge.Parent := FToolbar;
@@ -311,9 +305,16 @@ begin
   FFilterBar := TPanel.Create(Self);
   FFilterBar.Parent := Self;
   FFilterBar.Align := alTop;
-  FFilterBar.Height := 40;
+  FFilterBar.Height := 41;
   FFilterBar.BevelOuter := bvNone;
   FFilterBar.Caption := '';
+
+  FFilterBarBorder := TPanel.Create(FFilterBar);
+  FFilterBarBorder.Parent := FFilterBar;
+  FFilterBarBorder.Align := alBottom;
+  FFilterBarBorder.Height := 1;
+  FFilterBarBorder.BevelOuter := bvNone;
+  FFilterBarBorder.Caption := '';
 
   FLblFilter := TLabel.Create(FFilterBar);
   FLblFilter.Parent := FFilterBar;
@@ -368,44 +369,10 @@ begin
   FLblSearchCount.Caption := '';
   FLblSearchCount.Font.Size := 8;
 
-  // 3. Status Bar (Bottom)
-  FStatusBar := TPanel.Create(Self);
-  FStatusBar.Parent := Self;
-  FStatusBar.Align := alBottom;
-  FStatusBar.Height := 28;
-  FStatusBar.BevelOuter := bvNone;
-  FStatusBar.Caption := '';
-
-  FLblStatusBrand := TLabel.Create(FStatusBar);
-  FLblStatusBrand.Parent := FStatusBar;
-  FLblStatusBrand.Caption := 'Desenvolvido por ZINTL';
-  FLblStatusBrand.Font.Style := [fsBold];
-
-  FLblStatusFile := TLabel.Create(FStatusBar);
-  FLblStatusFile.Parent := FStatusBar;
-  FLblStatusFile.AutoSize := False;
-  FLblStatusFile.EllipsisPosition := epPathEllipsis;
-
-  FLblStatusSize := TLabel.Create(FStatusBar);
-  FLblStatusSize.Parent := FStatusBar;
-  FLblStatusSize.Alignment := taRightJustify;
-
-  FLblStatusLines := TLabel.Create(FStatusBar);
-  FLblStatusLines.Parent := FStatusBar;
-  FLblStatusLines.Alignment := taRightJustify;
-
-  FLblStatusBookmarks := TLabel.Create(FStatusBar);
-  FLblStatusBookmarks.Parent := FStatusBar;
-  FLblStatusBookmarks.Alignment := taRightJustify;
-
-  FLblStatusEncoding := TLabel.Create(FStatusBar);
-  FLblStatusEncoding.Parent := FStatusBar;
-  FLblStatusEncoding.Alignment := taRightJustify;
-
-  FLblStatusTail := TLabel.Create(FStatusBar);
-  FLblStatusTail.Parent := FStatusBar;
-  FLblStatusTail.Alignment := taRightJustify;
-  FLblStatusTail.Font.Style := [fsBold];
+  // 3. Unified HUD Telemetry Dock (ZINTL v2 Bottom Dock)
+  FTelemetryDock := TZTelemetryDock.Create(Self);
+  FTelemetryDock.Parent := Self;
+  FTelemetryDock.Align := alBottom;
 
   // 4. Collapsible Inspector Drawer (above StatusBar)
   FInspector := TZInspectorPanel.Create(Self);
@@ -465,7 +432,6 @@ begin
 
   FInspector.ApplyFont(FSettings.FontName, FSettings.FontSize);
   LayoutTopBars;
-  LayoutStatusBar;
 end;
 
 procedure TZMainForm.BuildMenus;
@@ -557,20 +523,6 @@ begin
   FLblSearchCount.SetBounds(X, 13, Max(36, BarW - X - 8), 16);
 end;
 
-procedure TZMainForm.LayoutStatusBar;
-var
-  RX: Integer;
-begin
-  FLblStatusBrand.SetBounds(12, 6, 148, 16);
-  RX := FStatusBar.ClientWidth - 12;
-  Dec(RX, 115); FLblStatusTail.SetBounds(RX, 6, 115, 16);
-  Dec(RX, 130); FLblStatusEncoding.SetBounds(RX, 6, 122, 16);
-  Dec(RX, 96);  FLblStatusBookmarks.SetBounds(RX, 6, 88, 16);
-  Dec(RX, 175); FLblStatusLines.SetBounds(RX, 6, 166, 16);
-  Dec(RX, 86);  FLblStatusSize.SetBounds(RX, 6, 78, 16);
-  FLblStatusFile.SetBounds(168, 6, Max(60, RX - 178), 16);
-end;
-
 procedure TZMainForm.ApplyTheme;
 var
   I: Integer;
@@ -595,22 +547,20 @@ begin
 
   Color := FPalette.AppBg;
   FToolbar.Color := FPalette.ToolbarBg;
-  FToolbarAccentLine.Color := FPalette.Accent;
+  FToolbarBorder.Color := FPalette.BorderSubtle;
   FFilterBar.Color := FPalette.PanelBg;
+  FFilterBarBorder.Color := FPalette.BorderSubtle;
   FWorkArea.Color := FPalette.AppBg;
-  FStatusBar.Color := FPalette.StatusBarBg;
   FSplitSplitter.Color := FPalette.Divider;
   FInspectorSplitter.Color := FPalette.Divider;
 
   ThemeChildren(FToolbar);
   ThemeChildren(FFilterBar);
-  ThemeChildren(FStatusBar);
 
   FBrandBadge.ApplyPalette(FPalette);
+  FTelemetryDock.ApplyPalette(FPalette);
   FLblFilter.Font.Color := FPalette.TextPrimary;
   FLblSearch.Font.Color := FPalette.TextPrimary;
-  FLblStatusBrand.Font.Color := FPalette.Accent;
-  FLblStatusFile.Font.Color := FPalette.TextPrimary;
 
   if FPalette.Mode = tmDark then
   begin
@@ -793,6 +743,9 @@ procedure TZMainForm.UpdateStatusBar;
 var
   Sess: TZLogSession;
   Eng: TLogEngine;
+  LinesStr, BmStr, StatusStr: string;
+  StatusCol: TColor;
+  StatusGlow: Boolean;
 begin
   if FActivePane <> nil then
     Sess := FActivePane.ActiveSession
@@ -801,58 +754,63 @@ begin
 
   if Sess = nil then
   begin
-    FLblStatusFile.Caption := '|   Pronto - Arraste arquivos .log para abrir (Freeware)';
-    FLblStatusSize.Caption := '';
-    FLblStatusLines.Caption := '';
-    FLblStatusBookmarks.Caption := '';
-    FLblStatusEncoding.Caption := '';
-    FLblStatusTail.Caption := 'OCIOSO';
-    FLblStatusTail.Font.Color := FPalette.TextMuted;
+    FTelemetryDock.SetTelemetry(
+      'Pronto - Arraste arquivos .log ou pressione Ctrl+E para Event Viewer',
+      '', '', '', '', 'OCIOSO', FPalette.TextMuted, False
+    );
     Caption := 'ZTail  |  Desenvolvido por ZINTL';
     Exit;
   end;
 
   Eng := Sess.Engine;
-  FLblStatusFile.Caption := '|   ' + Eng.FilePath;
-  FLblStatusSize.Caption := FormatFileSize(Eng.FileSize);
-
   if Eng.Filter.IsActive then
-    FLblStatusLines.Caption := Format('%d / %d linhas', [Eng.VisibleLineCount, Eng.TotalLineCount])
+    LinesStr := Format('%d / %d linhas', [Eng.VisibleLineCount, Eng.TotalLineCount])
   else
-    FLblStatusLines.Caption := Format('%d linhas', [Eng.TotalLineCount]);
+    LinesStr := Format('%d linhas', [Eng.TotalLineCount]);
 
   if Eng.BookmarkCount > 0 then
-    FLblStatusBookmarks.Caption := Format('BM: %d', [Eng.BookmarkCount])
+    BmStr := Format('BM %d', [Eng.BookmarkCount])
   else
-    FLblStatusBookmarks.Caption := '';
+    BmStr := '';
 
-  FLblStatusEncoding.Caption := Eng.GetEffectiveEncodingName;
-
+  StatusGlow := True;
   if Sess.Paused then
   begin
-    FLblStatusTail.Caption := 'PAUSADO';
-    FLblStatusTail.Font.Color := FPalette.WarningColor;
+    StatusStr := 'PAUSADO';
+    StatusCol := FPalette.WarningColor;
   end
   else if Eng.Status = lsWaiting then
   begin
-    FLblStatusTail.Caption := 'AGUARDANDO...';
-    FLblStatusTail.Font.Color := FPalette.WarningColor;
+    StatusStr := 'AGUARDANDO';
+    StatusCol := FPalette.WarningColor;
   end
   else if Eng.Status = lsRotated then
   begin
-    FLblStatusTail.Caption := 'ROTACIONADO';
-    FLblStatusTail.Font.Color := FPalette.InfoColor;
+    StatusStr := 'ROTACIONADO';
+    StatusCol := FPalette.InfoColor;
   end
   else if Sess.FollowTail then
   begin
-    FLblStatusTail.Caption := 'SEGUINDO TAIL';
-    FLblStatusTail.Font.Color := FPalette.SuccessColor;
+    StatusStr := 'SEGUINDO TAIL';
+    StatusCol := FPalette.SuccessColor;
   end
   else
   begin
-    FLblStatusTail.Caption := 'LIVRE';
-    FLblStatusTail.Font.Color := FPalette.TextSecondary;
+    StatusStr := 'LIVRE';
+    StatusCol := FPalette.TextSecondary;
+    StatusGlow := False;
   end;
+
+  FTelemetryDock.SetTelemetry(
+    Eng.FilePath,
+    FormatFileSize(Eng.FileSize),
+    LinesStr,
+    BmStr,
+    Eng.GetEffectiveEncodingName,
+    StatusStr,
+    StatusCol,
+    StatusGlow
+  );
 
   if Eng.IsEventLog then
     Caption := Format('WinLog: %s  -  ZTail (Desenvolvido por ZINTL)', [Eng.EventChannel])
@@ -969,7 +927,6 @@ end;
 procedure TZMainForm.HandleFormResize(Sender: TObject);
 begin
   LayoutTopBars;
-  LayoutStatusBar;
 end;
 
 procedure TZMainForm.HandleFormClose(Sender: TObject; var Action: TCloseAction);
@@ -1303,67 +1260,78 @@ begin
     TForm(TControl(Sender).Parent).ModalResult := mrOk;
 end;
 
+procedure TZMainForm.HandleAboutPaint(Sender: TObject);
+var
+  Dlg: TForm;
+  CardR, BarR: TRect;
+begin
+  Dlg := Sender as TForm;
+  DrawDotGridAndHaloGP(Dlg.Canvas, Dlg.ClientRect, FPalette.Mode = tmDark, FPalette.Accent);
+  CardR := Rect(16, 16, Dlg.ClientWidth - 16, Dlg.ClientHeight - 62);
+  DrawRoundedRectGP(Dlg.Canvas, CardR, 12.0, FPalette.PanelBg, FPalette.BorderSubtle, 1.0);
+  BarR := Rect(CardR.Left + 14, CardR.Top + 1, CardR.Right - 14, CardR.Top + 3);
+  DrawGradientBarGP(Dlg.Canvas, BarR, FPalette.Accent, FPalette.SecondaryAccent);
+  DrawBrandLogoGP(Dlg.Canvas, 34, 34, 38, FPalette.Accent, FPalette.SecondaryAccent);
+end;
+
 procedure TZMainForm.HandleAboutClick(Sender: TObject);
 var
   Dlg: TForm;
-  TopStripe: TPanel;
   LblTitle, LblAuthor, LblDesc: TLabel;
   BtnOk: TZFlatButton;
 begin
   Dlg := TForm.CreateNew(Self);
   try
-    Dlg.Caption := 'Sobre o ZTail';
-    Dlg.Width := 460;
-    Dlg.Height := 300;
+    Dlg.Caption := 'Sobre o ZTail  |  ZINTL';
+    Dlg.Width := 490;
+    Dlg.Height := 320;
     Dlg.Position := poOwnerFormCenter;
     Dlg.BorderStyle := bsDialog;
+    Dlg.DoubleBuffered := True;
     Dlg.Color := FPalette.AppBg;
     Dlg.Font.Name := PickUIFontName;
     Dlg.Font.Size := 9;
+    Dlg.OnPaint := HandleAboutPaint;
     ApplyWindowTitleBarTheme(Dlg.Handle, FPalette.Mode = tmDark);
-
-    TopStripe := TPanel.Create(Dlg);
-    TopStripe.Parent := Dlg;
-    TopStripe.Align := alTop;
-    TopStripe.Height := 4;
-    TopStripe.BevelOuter := bvNone;
-    TopStripe.Color := FPalette.Accent;
 
     LblTitle := TLabel.Create(Dlg);
     LblTitle.Parent := Dlg;
+    LblTitle.Transparent := True;
     LblTitle.Caption := 'ZTail v1.0';
-    LblTitle.Font.Size := 20;
+    LblTitle.Font.Size := 18;
     LblTitle.Font.Style := [fsBold];
-    LblTitle.Font.Color := FPalette.Accent;
-    LblTitle.SetBounds(24, 22, 400, 34);
+    LblTitle.Font.Color := FPalette.TextPrimary;
+    LblTitle.SetBounds(84, 30, 340, 28);
 
     LblAuthor := TLabel.Create(Dlg);
     LblAuthor.Parent := Dlg;
-    LblAuthor.Caption := 'Desenvolvido por ZINTL  |  100% Freeware';
-    LblAuthor.Font.Size := 10;
+    LblAuthor.Transparent := True;
+    LblAuthor.Caption := 'Desenvolvido por ZINTL  •  100% Freeware';
+    LblAuthor.Font.Size := 9;
     LblAuthor.Font.Style := [fsBold];
-    LblAuthor.Font.Color := FPalette.TextPrimary;
-    LblAuthor.SetBounds(24, 62, 400, 22);
+    LblAuthor.Font.Color := FPalette.Accent;
+    LblAuthor.SetBounds(84, 60, 340, 18);
 
     LblDesc := TLabel.Create(Dlg);
     LblDesc.Parent := Dlg;
+    LblDesc.Transparent := True;
     LblDesc.AutoSize := False;
     LblDesc.WordWrap := True;
     LblDesc.Font.Color := FPalette.TextSecondary;
     LblDesc.Caption :=
-      'Visualizador de logs em tempo real em executavel unico Win64, ' +
-      'com suporte a arquivos gigantes (GBs), zero lock de arquivo, ' +
-      'multiplas abas, Split View, perfis de destaque por cor/Regex, ' +
-      'filtro instantaneo, bookmarks e inspetor automatico de JSON/XML.' + sLineBreak + sLineBreak +
+      'Visualizador de logs em tempo real em executavel unico Win64 ' +
+      '(Design System ZINTL v2 - Carbon Command Center), com suporte a ' +
+      'arquivos gigantes (GBs), zero lock, multiplas abas, Split View, ' +
+      'Windows Event Viewer ao vivo, perfis Regex, bookmarks e inspetor JSON/XML.' + sLineBreak + sLineBreak +
       'Configuracao: ' + FSettings.ConfigPath;
-    LblDesc.SetBounds(24, 96, 404, 116);
+    LblDesc.SetBounds(34, 96, 412, 120);
 
     BtnOk := TZFlatButton.Create(Dlg);
     BtnOk.Parent := Dlg;
     BtnOk.ButtonStyle := bsAccent;
     BtnOk.Caption := 'Fechar';
     BtnOk.ApplyPalette(FPalette);
-    BtnOk.SetBounds(328, 222, 100, 30);
+    BtnOk.SetBounds(362, 240, 102, 30);
     BtnOk.OnClick := HandleAboutCloseBtnClick;
 
     Dlg.ShowModal;

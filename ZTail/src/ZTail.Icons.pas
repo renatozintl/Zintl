@@ -49,6 +49,11 @@ type
 function ColorToGP(Color: TColor; Alpha: Byte = 255): TGPColor;
 procedure DrawRoundedRectGP(Canvas: TCanvas; const R: TRect; Radius: Single;
   FillCol, BorderCol: TColor; BorderWidth: Single = 1.0);
+procedure DrawGradientRoundedRectGP(Canvas: TCanvas; const R: TRect; Radius: Single;
+  ColorStart, ColorEnd, BorderCol: TColor; GlowCol: TColor = clNone; GlowAlpha: Byte = 72);
+procedure DrawGradientBarGP(Canvas: TCanvas; const R: TRect; ColorStart, ColorEnd: TColor);
+procedure DrawGlowDotGP(Canvas: TCanvas; CX, CY: Integer; CoreRadius: Single; DotColor: TColor; GlowAlpha: Byte = 95);
+procedure DrawDotGridAndHaloGP(Canvas: TCanvas; const R: TRect; IsDark: Boolean; AccentColor: TColor);
 procedure DrawVectorIcon(Canvas: TCanvas; Icon: TZIconKind; X, Y, Size: Integer;
   Color: TColor; StrokeWidth: Single = 1.6);
 procedure DrawBrandLogoGP(Canvas: TCanvas; X, Y, Size: Integer; AccentColor, SecondaryColor: TColor);
@@ -115,6 +120,179 @@ begin
       end;
     finally
       Path.Free;
+    end;
+  finally
+    G.Free;
+  end;
+end;
+
+procedure DrawGradientRoundedRectGP(Canvas: TCanvas; const R: TRect; Radius: Single;
+  ColorStart, ColorEnd, BorderCol: TColor; GlowCol: TColor; GlowAlpha: Byte);
+var
+  G: TGPGraphics;
+  Path, GlowPath: TGPGraphicsPath;
+  GradBrush: TGPLinearGradientBrush;
+  Pen, GlowPen: TGPPen;
+begin
+  if (R.Width <= 0) or (R.Height <= 0) then Exit;
+  G := TGPGraphics.Create(Canvas.Handle);
+  try
+    G.SetSmoothingMode(SmoothingModeAntiAlias);
+    if (GlowCol <> clNone) and (GlowAlpha > 0) then
+    begin
+      GlowPath := CreateRoundedPath(R.Left + 0.5, R.Top + 0.5, R.Width - 1.5, R.Height - 1.5, Radius + 1.0);
+      try
+        GlowPen := TGPPen.Create(ColorToGP(GlowCol, GlowAlpha), 2.5);
+        try
+          G.DrawPath(GlowPen, GlowPath);
+        finally
+          GlowPen.Free;
+        end;
+      finally
+        GlowPath.Free;
+      end;
+    end;
+
+    Path := CreateRoundedPath(R.Left + 1.0, R.Top + 1.0, R.Width - 2.5, R.Height - 2.5, Radius);
+    try
+      GradBrush := TGPLinearGradientBrush.Create(
+        MakePoint(Single(R.Left), Single(R.Top)),
+        MakePoint(Single(R.Right), Single(R.Bottom)),
+        ColorToGP(ColorStart),
+        ColorToGP(ColorEnd)
+      );
+      try
+        G.FillPath(GradBrush, Path);
+      finally
+        GradBrush.Free;
+      end;
+
+      if BorderCol <> clNone then
+      begin
+        Pen := TGPPen.Create(ColorToGP(BorderCol, 180), 1.0);
+        try
+          G.DrawPath(Pen, Path);
+        finally
+          Pen.Free;
+        end;
+      end;
+    finally
+      Path.Free;
+    end;
+  finally
+    G.Free;
+  end;
+end;
+
+procedure DrawGradientBarGP(Canvas: TCanvas; const R: TRect; ColorStart, ColorEnd: TColor);
+var
+  G: TGPGraphics;
+  GradBrush: TGPLinearGradientBrush;
+begin
+  if (R.Width <= 0) or (R.Height <= 0) then Exit;
+  G := TGPGraphics.Create(Canvas.Handle);
+  try
+    GradBrush := TGPLinearGradientBrush.Create(
+      MakePoint(Single(R.Left), Single(R.Top)),
+      MakePoint(Single(R.Right), Single(R.Top)),
+      ColorToGP(ColorStart),
+      ColorToGP(ColorEnd)
+    );
+    try
+      G.FillRectangle(GradBrush, MakeRect(Single(R.Left), Single(R.Top), Single(R.Width), Single(R.Height)));
+    finally
+      GradBrush.Free;
+    end;
+  finally
+    G.Free;
+  end;
+end;
+
+procedure DrawGlowDotGP(Canvas: TCanvas; CX, CY: Integer; CoreRadius: Single; DotColor: TColor; GlowAlpha: Byte);
+var
+  G: TGPGraphics;
+  GlowBrush, CoreBrush: TGPSolidBrush;
+  GR: Single;
+begin
+  G := TGPGraphics.Create(Canvas.Handle);
+  try
+    G.SetSmoothingMode(SmoothingModeAntiAlias);
+    GR := CoreRadius * 2.1;
+    GlowBrush := TGPSolidBrush.Create(ColorToGP(DotColor, GlowAlpha));
+    try
+      G.FillEllipse(GlowBrush, CX - GR, CY - GR, GR * 2, GR * 2);
+    finally
+      GlowBrush.Free;
+    end;
+    CoreBrush := TGPSolidBrush.Create(ColorToGP(DotColor, 255));
+    try
+      G.FillEllipse(CoreBrush, CX - CoreRadius, CY - CoreRadius, CoreRadius * 2, CoreRadius * 2);
+    finally
+      CoreBrush.Free;
+    end;
+  finally
+    G.Free;
+  end;
+end;
+
+procedure DrawDotGridAndHaloGP(Canvas: TCanvas; const R: TRect; IsDark: Boolean; AccentColor: TColor);
+var
+  G: TGPGraphics;
+  DotBrush: TGPSolidBrush;
+  HaloPath: TGPGraphicsPath;
+  HaloBrush: TGPPathGradientBrush;
+  Surround: array[0..0] of TGPColor;
+  Count: Integer;
+  X, Y: Integer;
+  HaloW, HaloH, HaloX, HaloY: Single;
+begin
+  if (R.Width <= 0) or (R.Height <= 0) then Exit;
+  G := TGPGraphics.Create(Canvas.Handle);
+  try
+    G.SetSmoothingMode(SmoothingModeAntiAlias);
+
+    HaloW := Min(Single(R.Width) * 0.9, 760.0);
+    HaloH := Min(Single(R.Height) * 0.7, 340.0);
+    HaloX := R.Left + (R.Width - HaloW) / 2.0;
+    HaloY := R.Top - HaloH * 0.35;
+    HaloPath := TGPGraphicsPath.Create;
+    try
+      HaloPath.AddEllipse(HaloX, HaloY, HaloW, HaloH);
+      HaloBrush := TGPPathGradientBrush.Create(HaloPath);
+      try
+        if IsDark then
+          HaloBrush.SetCenterColor(ColorToGP(AccentColor, 26))
+        else
+          HaloBrush.SetCenterColor(ColorToGP(AccentColor, 18));
+        Surround[0] := ColorToGP(AccentColor, 0);
+        Count := 1;
+        HaloBrush.SetSurroundColors(@Surround[0], Count);
+        G.FillPath(HaloBrush, HaloPath);
+      finally
+        HaloBrush.Free;
+      end;
+    finally
+      HaloPath.Free;
+    end;
+
+    if IsDark then
+      DotBrush := TGPSolidBrush.Create(MakeColor(16, 245, 248, 255))
+    else
+      DotBrush := TGPSolidBrush.Create(MakeColor(18, 15, 23, 42));
+    try
+      Y := R.Top + 12;
+      while Y < R.Bottom do
+      begin
+        X := R.Left + 12;
+        while X < R.Right do
+        begin
+          G.FillRectangle(DotBrush, Single(X), Single(Y), 1.5, 1.5);
+          Inc(X, 20);
+        end;
+        Inc(Y, 20);
+      end;
+    finally
+      DotBrush.Free;
     end;
   finally
     G.Free;

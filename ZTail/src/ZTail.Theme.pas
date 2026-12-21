@@ -113,9 +113,9 @@ begin
   Result.InspectorBg := RGBColor(14, 17, 24);     // #0E1118
   Result.StatusBarBg := RGBColor(20, 23, 32);     // #141720
 
-  Result.Border := RGBColor(58, 67, 86);          // #3A4356 (crisp, never washed out)
-  Result.BorderSubtle := RGBColor(40, 47, 63);    // #282F3F
-  Result.Divider := RGBColor(255, 107, 0);        // Subtle orange-accented split handle
+  Result.Border := RGBColor(58, 67, 86);          // #3A4356 (ZINTL v2 Border)
+  Result.BorderSubtle := RGBColor(40, 47, 63);    // #282F3F (ZINTL v2 BorderSubtle)
+  Result.Divider := RGBColor(40, 47, 63);         // #282F3F (clean thin splitter)
 
   Result.TextPrimary := RGBColor(245, 248, 255);  // #F5F8FF (bright crisp white)
   Result.TextSecondary := RGBColor(194, 204, 222);// #C2CCDE (high-readability silver)
@@ -167,41 +167,41 @@ end;
 function GetLightPalette: TZThemePalette;
 begin
   Result.Mode := tmLight;
-  // Crisp Clean Light palette with vivid ZTail Orange & Warm Amber accents
-  Result.AppBg := RGBColor(250, 250, 252);        // #FAFAFC
+  // ZINTL v2 Crisp Clean Light palette (tokens-interface.css)
+  Result.AppBg := RGBColor(246, 247, 250);        // #F6F7FA
   Result.ToolbarBg := RGBColor(255, 255, 255);    // #FFFFFF
-  Result.PanelBg := RGBColor(244, 245, 248);      // #F4F5F8
-  Result.ElevatedBg := RGBColor(255, 255, 255);   // #FFFFFF
+  Result.PanelBg := RGBColor(255, 255, 255);      // #FFFFFF
+  Result.ElevatedBg := RGBColor(238, 240, 245);   // #EEF0F5
   Result.InputBg := RGBColor(255, 255, 255);      // #FFFFFF
   Result.InputFocusBg := RGBColor(255, 253, 250);
   Result.LogBg := RGBColor(255, 255, 255);        // #FFFFFF
-  Result.LogAltBg := RGBColor(252, 249, 246);     // Subtle warm ivory alt row
-  Result.GutterBg := RGBColor(244, 245, 248);     // #F4F5F8
-  Result.InspectorBg := RGBColor(250, 249, 247);  // #FAF9F7
-  Result.StatusBarBg := RGBColor(244, 245, 248);  // #F4F5F8
+  Result.LogAltBg := RGBColor(249, 250, 252);     // Subtle clean alt row
+  Result.GutterBg := RGBColor(246, 247, 250);     // #F6F7FA
+  Result.InspectorBg := RGBColor(246, 247, 250);  // #F6F7FA
+  Result.StatusBarBg := RGBColor(255, 255, 255);  // #FFFFFF
 
   Result.Border := RGBColor(196, 204, 218);       // #C4CCDA
   Result.BorderSubtle := RGBColor(220, 226, 236); // #DCE2EC
-  Result.Divider := RGBColor(249, 115, 22);       // Vibrant Orange split handle
+  Result.Divider := RGBColor(220, 226, 236);      // #DCE2EC
 
   Result.TextPrimary := RGBColor(15, 23, 42);     // #0F172A
   Result.TextSecondary := RGBColor(55, 65, 81);   // #374151
-  Result.TextMuted := RGBColor(120, 132, 150);    // #788496
-  Result.LogText := RGBColor(18, 24, 38);         // #121826
-  Result.GutterText := RGBColor(124, 136, 154);   // #7C889A
+  Result.TextMuted := RGBColor(100, 116, 139);    // #64748B
+  Result.LogText := RGBColor(15, 23, 42);         // #0F172A
+  Result.GutterText := RGBColor(100, 116, 139);   // #64748B
 
-  Result.Accent := RGBColor(234, 88, 12);         // #EA580C (Vivid Deep Orange)
+  Result.Accent := RGBColor(234, 88, 12);         // #EA580C
   Result.AccentHover := RGBColor(249, 115, 22);   // #F97316
   Result.AccentText := RGBColor(255, 255, 255);
-  Result.AccentSoftBg := RGBColor(255, 237, 213); // #FFEDD5 (Warm Orange Pill)
-  Result.SecondaryAccent := RGBColor(217, 119, 6);// #D97706 (Rich Amber)
+  Result.AccentSoftBg := RGBColor(255, 237, 213); // #FFEDD5
+  Result.SecondaryAccent := RGBColor(217, 119, 6);// #D97706
 
-  Result.ButtonBg := RGBColor(243, 244, 246);
+  Result.ButtonBg := RGBColor(238, 240, 245);     // #EEF0F5
   Result.ButtonHoverBg := RGBColor(254, 235, 214);// Warm orange hover
   Result.ButtonActiveBg := RGBColor(255, 237, 213);
 
-  Result.TabBg := RGBColor(241, 243, 247);
-  Result.TabHoverBg := RGBColor(254, 238, 222);
+  Result.TabBg := RGBColor(246, 247, 250);        // #F6F7FA
+  Result.TabHoverBg := RGBColor(238, 240, 245);
   Result.TabActiveBg := RGBColor(255, 255, 255);
 
   Result.SelectionBg := RGBColor(255, 237, 213);  // #FFEDD5

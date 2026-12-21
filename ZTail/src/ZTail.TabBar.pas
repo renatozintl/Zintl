@@ -448,15 +448,18 @@ begin
     if IsActive then
     begin
       Canvas.FillRect(Rect(R.Left + 1, Height - 2, R.Right - 1, Height));
-      // Vibrant 3px orange accent top bar
+      // ZINTL v2 2px gradient micro-bar (#FF730F -> #FFBA2E)
       if FIsFocusedPane then
-        Canvas.Brush.Color := FPalette.Accent
+        DrawGradientBarGP(Canvas, Rect(R.Left + 4, R.Top, R.Right - 4, R.Top + 2),
+          FPalette.Accent, FPalette.SecondaryAccent)
       else
+      begin
         Canvas.Brush.Color := FPalette.TextMuted;
-      Canvas.FillRect(Rect(R.Left + 2, R.Top, R.Right - 2, R.Top + 3));
+        Canvas.FillRect(Rect(R.Left + 4, R.Top, R.Right - 4, R.Top + 2));
+      end;
     end;
 
-    // Activity or Follow dot on left side of tab
+    // Activity or Follow luminous glow dot on left side of tab
     DotCol := clNone;
     if Item.Activity = taErrorAlert then
       DotCol := FPalette.ErrorColor
@@ -468,11 +471,8 @@ begin
     TextR := Rect(R.Left + 10, R.Top + 2, Item.CloseRect.Left - 2, R.Bottom);
     if DotCol <> clNone then
     begin
-      Canvas.Brush.Style := bsSolid;
-      Canvas.Brush.Color := DotCol;
-      Canvas.Pen.Color := DotCol;
-      Canvas.Ellipse(R.Left + 9, R.Top + 12, R.Left + 15, R.Top + 18);
-      Inc(TextR.Left, 10);
+      DrawGlowDotGP(Canvas, R.Left + 13, R.Top + 15, 3.0, DotCol, 95);
+      Inc(TextR.Left, 12);
     end;
 
     // Tab title

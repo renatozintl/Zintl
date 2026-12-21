@@ -56,10 +56,10 @@ type
   private
     FPalette: TZThemePalette;
     FHeader: TPanel;
+    FHeaderBorder: TPanel;
     FMetaLabel: TLabel;
     FBadgeLabel: TLabel;
-    FBtnFormatted: TZFlatButton;
-    FBtnRaw: TZFlatButton;
+    FModeSegment: TZSegmentedControl;
     FBtnCopyFmt: TZFlatButton;
     FBtnCopyRaw: TZFlatButton;
     FBtnClose: TZFlatButton;
@@ -71,8 +71,7 @@ type
     FOnCloseClick: TNotifyEvent;
 
     procedure UpdateDisplay;
-    procedure HandleModeFormatted(Sender: TObject);
-    procedure HandleModeRaw(Sender: TObject);
+    procedure HandleModeSegmentChange(Sender: TObject);
     procedure HandleCopyFormatted(Sender: TObject);
     procedure HandleCopyRaw(Sender: TObject);
     procedure HandleCloseClick(Sender: TObject);
@@ -386,13 +385,20 @@ begin
   FHeader := TPanel.Create(Self);
   FHeader.Parent := Self;
   FHeader.Align := alTop;
-  FHeader.Height := 34;
+  FHeader.Height := 36;
   FHeader.BevelOuter := bvNone;
   FHeader.Caption := '';
 
+  FHeaderBorder := TPanel.Create(FHeader);
+  FHeaderBorder.Parent := FHeader;
+  FHeaderBorder.Align := alBottom;
+  FHeaderBorder.Height := 1;
+  FHeaderBorder.BevelOuter := bvNone;
+  FHeaderBorder.Caption := '';
+
   FBadgeLabel := TLabel.Create(FHeader);
   FBadgeLabel.Parent := FHeader;
-  FBadgeLabel.Font.Name := PickUIFontName;
+  FBadgeLabel.Font.Name := PickMonoFontName;
   FBadgeLabel.Font.Size := 8;
   FBadgeLabel.Font.Style := [fsBold];
   FBadgeLabel.Caption := 'INSPETOR';
@@ -400,30 +406,15 @@ begin
   FMetaLabel := TLabel.Create(FHeader);
   FMetaLabel.Parent := FHeader;
   FMetaLabel.Font.Name := PickUIFontName;
-  FMetaLabel.Font.Size := 9;
+  FMetaLabel.Font.Size := 8;
   FMetaLabel.Caption := 'Nenhuma linha selecionada';
 
-  FBtnFormatted := TZFlatButton.Create(FHeader);
-  FBtnFormatted.Parent := FHeader;
-  FBtnFormatted.ButtonStyle := bsToggle;
-  FBtnFormatted.Icon := ziCode;
-  FBtnFormatted.IconSize := 13;
-  FBtnFormatted.Caption := 'Formatado';
-  FBtnFormatted.Checked := True;
-  FBtnFormatted.Height := 24;
-  FBtnFormatted.Width := 94;
-  FBtnFormatted.OnClick := HandleModeFormatted;
-
-  FBtnRaw := TZFlatButton.Create(FHeader);
-  FBtnRaw.Parent := FHeader;
-  FBtnRaw.ButtonStyle := bsToggle;
-  FBtnRaw.Icon := ziWrap;
-  FBtnRaw.IconSize := 13;
-  FBtnRaw.Caption := 'Bruto (Wrap)';
-  FBtnRaw.Checked := False;
-  FBtnRaw.Height := 24;
-  FBtnRaw.Width := 104;
-  FBtnRaw.OnClick := HandleModeRaw;
+  FModeSegment := TZSegmentedControl.Create(FHeader);
+  FModeSegment.Parent := FHeader;
+  FModeSegment.SetSegments(['Formatado', 'Bruto'], [ziCode, ziWrap]);
+  FModeSegment.Height := 26;
+  FModeSegment.Width := 176;
+  FModeSegment.OnChange := HandleModeSegmentChange;
 
   FBtnCopyFmt := TZFlatButton.Create(FHeader);
   FBtnCopyFmt.Parent := FHeader;
@@ -467,10 +458,10 @@ begin
   FPalette := APalette;
   Color := FPalette.InspectorBg;
   FHeader.Color := FPalette.PanelBg;
+  FHeaderBorder.Color := FPalette.BorderSubtle;
   FMetaLabel.Font.Color := FPalette.TextSecondary;
   FBadgeLabel.Font.Color := FPalette.Accent;
-  FBtnFormatted.ApplyPalette(APalette);
-  FBtnRaw.ApplyPalette(APalette);
+  FModeSegment.ApplyPalette(APalette);
   FBtnCopyFmt.ApplyPalette(APalette);
   FBtnCopyRaw.ApplyPalette(APalette);
   FBtnClose.ApplyPalette(APalette);
@@ -487,7 +478,7 @@ var
   RX: Integer;
 begin
   FBadgeLabel.SetBounds(12, 10, 68, 16);
-  FMetaLabel.SetBounds(86, 9, Max(80, FHeader.Width - 570), 18);
+  FMetaLabel.SetBounds(86, 10, Max(80, FHeader.Width - 545), 18);
 
   RX := FHeader.Width - 8;
   Dec(RX, FBtnClose.Width);
@@ -499,11 +490,8 @@ begin
   Dec(RX, FBtnCopyFmt.Width + 6);
   FBtnCopyFmt.SetBounds(RX, 5, FBtnCopyFmt.Width, 24);
 
-  Dec(RX, FBtnRaw.Width + 12);
-  FBtnRaw.SetBounds(RX, 5, FBtnRaw.Width, 24);
-
-  Dec(RX, FBtnFormatted.Width + 4);
-  FBtnFormatted.SetBounds(RX, 5, FBtnFormatted.Width, 24);
+  Dec(RX, FModeSegment.Width + 10);
+  FModeSegment.SetBounds(RX, 4, FModeSegment.Width, 26);
 end;
 
 procedure TZInspectorPanel.Resize;
@@ -573,19 +561,9 @@ begin
     FCanvas.SetContent(FRawLine, pkPlain, True);
 end;
 
-procedure TZInspectorPanel.HandleModeFormatted(Sender: TObject);
+procedure TZInspectorPanel.HandleModeSegmentChange(Sender: TObject);
 begin
-  FShowRaw := False;
-  FBtnFormatted.Checked := True;
-  FBtnRaw.Checked := False;
-  UpdateDisplay;
-end;
-
-procedure TZInspectorPanel.HandleModeRaw(Sender: TObject);
-begin
-  FShowRaw := True;
-  FBtnFormatted.Checked := False;
-  FBtnRaw.Checked := True;
+  FShowRaw := (FModeSegment.SelectedIndex = 1);
   UpdateDisplay;
 end;
 

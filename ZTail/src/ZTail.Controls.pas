@@ -113,6 +113,52 @@ type
     procedure ApplyPalette(const APalette: TZThemePalette);
   end;
 
+  TZSegmentedControl = class(TCustomControl)
+  private
+    FPalette: TZThemePalette;
+    FItems: array of string;
+    FIcons: array of TZIconKind;
+    FSelectedIndex: Integer;
+    FHoverIndex: Integer;
+    FOnChange: TNotifyEvent;
+    procedure SetSelectedIndex(Value: Integer);
+    function HitTestSegment(X: Integer): Integer;
+    procedure CMMouseLeave(var Msg: TMessage); message CM_MOUSELEAVE;
+    procedure WMEraseBkgnd(var Msg: TWMEraseBkgnd); message WM_ERASEBKGND;
+  protected
+    procedure Paint; override;
+    procedure MouseMove(Shift: TShiftState; X, Y: Integer); override;
+    procedure MouseDown(Button: TMouseButton; Shift: TShiftState; X, Y: Integer); override;
+  public
+    constructor Create(AOwner: TComponent); override;
+    procedure ApplyPalette(const APalette: TZThemePalette);
+    procedure SetSegments(const Labels: array of string; const Icons: array of TZIconKind);
+    property SelectedIndex: Integer read FSelectedIndex write SetSelectedIndex;
+    property OnChange: TNotifyEvent read FOnChange write FOnChange;
+  end;
+
+  TZTelemetryDock = class(TCustomControl)
+  private
+    FPalette: TZThemePalette;
+    FBrandText: string;
+    FFileText: string;
+    FSizeText: string;
+    FLinesText: string;
+    FBookmarksText: string;
+    FEncodingText: string;
+    FStatusText: string;
+    FStatusColor: TColor;
+    FStatusGlow: Boolean;
+    procedure WMEraseBkgnd(var Msg: TWMEraseBkgnd); message WM_ERASEBKGND;
+  protected
+    procedure Paint; override;
+  public
+    constructor Create(AOwner: TComponent); override;
+    procedure ApplyPalette(const APalette: TZThemePalette);
+    procedure SetTelemetry(const AFile, ASize, ALines, ABookmarks, AEncoding, AStatus: string;
+      AStatusColor: TColor; AGlow: Boolean);
+  end;
+
 implementation
 
 uses
@@ -373,13 +419,31 @@ begin
       else
       begin
         BgCol := FPalette.ButtonBg;
-        BorderCol := FPalette.Border;
+        BorderCol := FPalette.BorderSubtle;
         TextCol := FPalette.TextPrimary;
       end;
     end;
   end;
 
-  if (BgCol <> clNone) or (BorderCol <> clNone) then
+  if (FStyle = bsAccent) and Enabled then
+  begin
+    if FPressed then
+      DrawGradientRoundedRectGP(Canvas, R, 6.0,
+        BlendColor(FPalette.Accent, clBlack, 0.15),
+        BlendColor(FPalette.AccentHover, clBlack, 0.12),
+        clNone, FPalette.Accent, 40)
+    else if FHover then
+      DrawGradientRoundedRectGP(Canvas, R, 6.0,
+        FPalette.AccentHover,
+        FPalette.SecondaryAccent,
+        clNone, FPalette.Accent, 105)
+    else
+      DrawGradientRoundedRectGP(Canvas, R, 6.0,
+        FPalette.Accent,
+        FPalette.AccentHover,
+        clNone, FPalette.Accent, 72);
+  end
+  else if (BgCol <> clNone) or (BorderCol <> clNone) then
     DrawRoundedRectGP(Canvas, R, 6.0, BgCol, BorderCol, 1.0);
 
   Canvas.Brush.Style := bsClear;
@@ -416,13 +480,13 @@ begin
 
   if FShowBadge and (FBadgeColor <> clNone) then
   begin
-    DotX := CurX;
-    DotY := (Height - 7) div 2;
-    Canvas.Brush.Style := bsSolid;
-    Canvas.Brush.Color := FBadgeColor;
-    Canvas.Pen.Color := FBadgeColor;
-    Canvas.Ellipse(DotX, DotY, DotX + 7, DotY + 7);
-    Inc(CurX, 11);
+    DotX := CurX + 3;
+    DotY := Height div 2;
+    if FChecked then
+      DrawGlowDotGP(Canvas, DotX, DotY, 3.2, FBadgeColor, 95)
+    else
+      DrawGlowDotGP(Canvas, DotX, DotY, 2.8, FBadgeColor, 28);
+    Inc(CurX, 12);
     Canvas.Brush.Style := bsClear;
   end;
 
@@ -668,6 +732,319 @@ begin
   Canvas.Font.Color := FPalette.TextPrimary;
   R := Rect(31, 0, Width, Height);
   DrawText(Canvas.Handle, 'ZTail', 5, R, DT_LEFT or DT_VCENTER or DT_SINGLELINE);
+end;
+
+{ TZSegmentedControl }
+
+constructor TZSegmentedControl.Create(AOwner: TComponent);
+begin
+  inherited Create(AOwner);
+  ControlStyle := ControlStyle + [csOpaque];
+  DoubleBuffered := True;
+  Width := 204;
+  Height := 26;
+  Cursor := crHandPoint;
+  FSelectedIndex := 0;
+  FHoverIndex := -1;
+  FPalette := GetDarkPalette;
+  Font.Name := PickUIFontName;
+  Font.Size := 8;
+end;
+
+procedure TZSegmentedControl.ApplyPalette(const APalette: TZThemePalette);
+begin
+  FPalette := APalette;
+  Invalidate;
+end;
+
+procedure TZSegmentedControl.SetSegments(const Labels: array of string; const Icons: array of TZIconKind);
+var
+  I: Integer;
+begin
+  SetLength(FItems, Length(Labels));
+  SetLength(FIcons, Length(Labels));
+  for I := 0 to High(Labels) do
+  begin
+    FItems[I] := Labels[I];
+    if I <= High(Icons) then FIcons[I] := Icons[I] else FIcons[I] := ziNone;
+  end;
+  if FSelectedIndex >= Length(FItems) then FSelectedIndex := 0;
+  Invalidate;
+end;
+
+procedure TZSegmentedControl.SetSelectedIndex(Value: Integer);
+begin
+  if (Length(FItems) = 0) then Exit;
+  Value := EnsureRange(Value, 0, High(FItems));
+  if FSelectedIndex <> Value then
+  begin
+    FSelectedIndex := Value;
+    Invalidate;
+  end;
+end;
+
+function TZSegmentedControl.HitTestSegment(X: Integer): Integer;
+var
+  SegW: Integer;
+begin
+  if Length(FItems) = 0 then Exit(-1);
+  SegW := Max(1, (Width - 4) div Length(FItems));
+  Result := EnsureRange((X - 2) div SegW, 0, High(FItems));
+end;
+
+procedure TZSegmentedControl.CMMouseLeave(var Msg: TMessage);
+begin
+  inherited;
+  FHoverIndex := -1;
+  Invalidate;
+end;
+
+procedure TZSegmentedControl.WMEraseBkgnd(var Msg: TWMEraseBkgnd);
+begin
+  Msg.Result := 1;
+end;
+
+procedure TZSegmentedControl.MouseMove(Shift: TShiftState; X, Y: Integer);
+var
+  Idx: Integer;
+begin
+  inherited;
+  Idx := HitTestSegment(X);
+  if Idx <> FHoverIndex then
+  begin
+    FHoverIndex := Idx;
+    Invalidate;
+  end;
+end;
+
+procedure TZSegmentedControl.MouseDown(Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
+var
+  Idx: Integer;
+begin
+  inherited;
+  if Button = mbLeft then
+  begin
+    Idx := HitTestSegment(X);
+    if (Idx >= 0) and (Idx <> FSelectedIndex) then
+    begin
+      FSelectedIndex := Idx;
+      Invalidate;
+      if Assigned(FOnChange) then
+        FOnChange(Self);
+    end;
+  end;
+end;
+
+procedure TZSegmentedControl.Paint;
+var
+  ParentBg, TrackBg, PillBg, TextCol, IconCol: TColor;
+  I, SegW, ContentW, TextW, CurX: Integer;
+  SegR, TextR: TRect;
+begin
+  if Parent is TPanel then
+    ParentBg := TPanel(Parent).Color
+  else
+    ParentBg := FPalette.PanelBg;
+
+  Canvas.Brush.Style := bsSolid;
+  Canvas.Brush.Color := ParentBg;
+  Canvas.FillRect(ClientRect);
+
+  if FPalette.Mode = tmDark then
+    TrackBg := FPalette.InputBg
+  else
+    TrackBg := FPalette.ElevatedBg;
+
+  // Outer pill track
+  DrawRoundedRectGP(Canvas, ClientRect, 7.0, TrackBg, FPalette.BorderSubtle, 1.0);
+  if Length(FItems) = 0 then Exit;
+
+  SegW := (Width - 4) div Length(FItems);
+  for I := 0 to High(FItems) do
+  begin
+    SegR := Rect(2 + I * SegW, 2, 2 + (I + 1) * SegW, Height - 2);
+    if I = High(FItems) then SegR.Right := Width - 2;
+
+    if I = FSelectedIndex then
+    begin
+      if FPalette.Mode = tmDark then
+        PillBg := FPalette.ElevatedBg
+      else
+        PillBg := clWhite;
+      DrawRoundedRectGP(Canvas, SegR, 5.5, PillBg, FPalette.Accent, 1.0);
+      TextCol := FPalette.Accent;
+      IconCol := FPalette.Accent;
+      Canvas.Font.Style := [fsBold];
+    end
+    else
+    begin
+      if I = FHoverIndex then
+        TextCol := FPalette.TextPrimary
+      else
+        TextCol := FPalette.TextSecondary;
+      IconCol := TextCol;
+      Canvas.Font.Style := [];
+    end;
+
+    Canvas.Brush.Style := bsClear;
+    Canvas.Font.Name := Font.Name;
+    Canvas.Font.Size := Font.Size;
+    Canvas.Font.Color := TextCol;
+
+    TextW := Canvas.TextWidth(FItems[I]);
+    ContentW := TextW;
+    if FIcons[I] <> ziNone then Inc(ContentW, 17);
+    CurX := SegR.Left + Max(4, (SegR.Width - ContentW) div 2);
+
+    if FIcons[I] <> ziNone then
+    begin
+      DrawVectorIcon(Canvas, FIcons[I], CurX, SegR.Top + (SegR.Height - 12) div 2, 12, IconCol, 1.6);
+      Inc(CurX, 16);
+    end;
+    TextR := Rect(CurX, SegR.Top, SegR.Right - 3, SegR.Bottom);
+    DrawText(Canvas.Handle, PChar(FItems[I]), Length(FItems[I]), TextR,
+      DT_LEFT or DT_VCENTER or DT_SINGLELINE or DT_NOPREFIX or DT_END_ELLIPSIS);
+  end;
+end;
+
+{ TZTelemetryDock }
+
+constructor TZTelemetryDock.Create(AOwner: TComponent);
+begin
+  inherited Create(AOwner);
+  ControlStyle := ControlStyle + [csOpaque];
+  DoubleBuffered := True;
+  Height := 30;
+  FPalette := GetDarkPalette;
+  FBrandText := 'Desenvolvido por ZINTL';
+  FFileText := 'Pronto - Arraste arquivos .log ou pressione Ctrl+E para Event Viewer';
+  FStatusText := 'OCIOSO';
+  FStatusColor := FPalette.TextMuted;
+  FStatusGlow := False;
+end;
+
+procedure TZTelemetryDock.ApplyPalette(const APalette: TZThemePalette);
+begin
+  FPalette := APalette;
+  Invalidate;
+end;
+
+procedure TZTelemetryDock.SetTelemetry(const AFile, ASize, ALines, ABookmarks, AEncoding, AStatus: string;
+  AStatusColor: TColor; AGlow: Boolean);
+begin
+  FFileText := AFile;
+  FSizeText := ASize;
+  FLinesText := ALines;
+  FBookmarksText := ABookmarks;
+  FEncodingText := AEncoding;
+  FStatusText := AStatus;
+  FStatusColor := AStatusColor;
+  FStatusGlow := AGlow;
+  Invalidate;
+end;
+
+procedure TZTelemetryDock.WMEraseBkgnd(var Msg: TWMEraseBkgnd);
+begin
+  Msg.Result := 1;
+end;
+
+procedure TZTelemetryDock.Paint;
+var
+  R, PillR, CellR: TRect;
+  RX, BrandW, CellW: Integer;
+  MonoFontName, UIFontName: string;
+
+  procedure DrawDivider(XPos: Integer);
+  begin
+    Canvas.Pen.Color := FPalette.BorderSubtle;
+    Canvas.MoveTo(XPos, 6);
+    Canvas.LineTo(XPos, Height - 6);
+  end;
+
+  procedure DrawRightCell(const AText: string; AColor: TColor; UseMono, Bold: Boolean; Pad: Integer = 18);
+  begin
+    if AText = '' then Exit;
+    Canvas.Brush.Style := bsClear;
+    if UseMono then Canvas.Font.Name := MonoFontName else Canvas.Font.Name := UIFontName;
+    Canvas.Font.Size := 8;
+    if Bold then Canvas.Font.Style := [fsBold] else Canvas.Font.Style := [];
+    Canvas.Font.Color := AColor;
+    CellW := Canvas.TextWidth(AText) + Pad;
+    Dec(RX, CellW);
+    CellR := Rect(RX, 1, RX + CellW, Height);
+    DrawText(Canvas.Handle, PChar(AText), Length(AText), CellR,
+      DT_CENTER or DT_VCENTER or DT_SINGLELINE or DT_NOPREFIX);
+    DrawDivider(RX);
+  end;
+begin
+  R := ClientRect;
+  MonoFontName := PickMonoFontName;
+  UIFontName := PickUIFontName;
+
+  // Dock surface + crisp 1px top border
+  Canvas.Brush.Style := bsSolid;
+  Canvas.Brush.Color := FPalette.StatusBarBg;
+  Canvas.FillRect(R);
+  Canvas.Pen.Color := FPalette.BorderSubtle;
+  Canvas.MoveTo(0, 0);
+  Canvas.LineTo(Width, 0);
+
+  // Rightmost status pill with luminous glowing dot
+  Canvas.Font.Name := MonoFontName;
+  Canvas.Font.Size := 8;
+  Canvas.Font.Style := [fsBold];
+  CellW := Max(88, Canvas.TextWidth(FStatusText) + 30);
+  RX := Width - 10 - CellW;
+  PillR := Rect(RX, 4, Width - 10, Height - 4);
+
+  if FStatusGlow then
+    DrawRoundedRectGP(Canvas, PillR, 6.0,
+      BlendColor(FPalette.StatusBarBg, FStatusColor, 0.16),
+      BlendColor(FPalette.BorderSubtle, FStatusColor, 0.55), 1.0)
+  else
+    DrawRoundedRectGP(Canvas, PillR, 6.0, FPalette.ElevatedBg, FPalette.BorderSubtle, 1.0);
+
+  if FStatusGlow then
+    DrawGlowDotGP(Canvas, PillR.Left + 11, Height div 2, 3.0, FStatusColor, 105)
+  else
+    DrawGlowDotGP(Canvas, PillR.Left + 11, Height div 2, 2.6, FStatusColor, 30);
+
+  Canvas.Brush.Style := bsClear;
+  Canvas.Font.Color := FStatusColor;
+  CellR := Rect(PillR.Left + 20, PillR.Top, PillR.Right - 6, PillR.Bottom);
+  DrawText(Canvas.Handle, PChar(FStatusText), Length(FStatusText), CellR,
+    DT_LEFT or DT_VCENTER or DT_SINGLELINE or DT_NOPREFIX);
+
+  Dec(RX, 8);
+  DrawDivider(RX);
+
+  // Monospace tabular telemetry KPI cells right-to-left
+  DrawRightCell(FEncodingText, FPalette.TextSecondary, False, False, 20);
+  DrawRightCell(FBookmarksText, FPalette.BookmarkColor, True, True, 20);
+  DrawRightCell(FLinesText, FPalette.TextPrimary, True, True, 22);
+  DrawRightCell(FSizeText, FPalette.TextSecondary, True, False, 20);
+
+  // Leftmost brand signature + divider + active file path
+  DrawGlowDotGP(Canvas, 16, Height div 2, 3.0, FPalette.Accent, 75);
+  Canvas.Brush.Style := bsClear;
+  Canvas.Font.Name := UIFontName;
+  Canvas.Font.Size := 8;
+  Canvas.Font.Style := [fsBold];
+  Canvas.Font.Color := FPalette.Accent;
+  BrandW := Canvas.TextWidth(FBrandText) + 8;
+  CellR := Rect(26, 1, 26 + BrandW, Height);
+  DrawText(Canvas.Handle, PChar(FBrandText), Length(FBrandText), CellR,
+    DT_LEFT or DT_VCENTER or DT_SINGLELINE or DT_NOPREFIX);
+
+  DrawDivider(26 + BrandW + 4);
+
+  Canvas.Font.Name := UIFontName;
+  Canvas.Font.Size := 8;
+  Canvas.Font.Style := [];
+  Canvas.Font.Color := FPalette.TextSecondary;
+  CellR := Rect(26 + BrandW + 14, 1, Max(26 + BrandW + 24, RX - 10), Height);
+  DrawText(Canvas.Handle, PChar(FFileText), Length(FFileText), CellR,
+    DT_LEFT or DT_VCENTER or DT_SINGLELINE or DT_NOPREFIX or DT_PATH_ELLIPSIS);
 end;
 
 end.

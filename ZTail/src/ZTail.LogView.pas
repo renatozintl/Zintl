@@ -15,6 +15,7 @@ uses
   Vcl.Menus,
   Vcl.Clipbrd,
   ZTail.Theme,
+  ZTail.Icons,
   ZTail.Settings,
   ZTail.LogEngine,
   ZTail.Formatters;
@@ -880,51 +881,64 @@ end;
 procedure TZLogView.PaintEmptyState(C: TCanvas);
 var
   CX, CY: Integer;
-  R: TRect;
+  CardR, BarR, R: TRect;
 begin
   C.Brush.Style := bsSolid;
-  C.Brush.Color := FPalette.LogBg;
+  C.Brush.Color := FPalette.AppBg;
   C.FillRect(ClientRect);
 
+  // ZINTL v2 technical dot-grid + radial orange atmosphere halo
+  DrawDotGridAndHaloGP(C, ClientRect, FPalette.Mode = tmDark, FPalette.Accent);
+
   CX := ClientWidth div 2;
-  CY := ClientHeight div 2 - 20;
+  CY := ClientHeight div 2 - 12;
 
-  // Center card
-  R := Rect(CX - 245, CY - 108, CX + 245, CY + 128);
-  C.Brush.Color := FPalette.PanelBg;
-  C.Pen.Color := FPalette.Border;
-  C.RoundRect(R.Left, R.Top, R.Right, R.Bottom, 14, 14);
+  // Carbon Bento Center Card (12px rounded, 1px subtle border, 2px top gradient micro-bar)
+  CardR := Rect(CX - 265, CY - 126, CX + 265, CY + 132);
+  DrawRoundedRectGP(C, CardR, 12.0, FPalette.PanelBg, FPalette.BorderSubtle, 1.0);
+  BarR := Rect(CardR.Left + 14, CardR.Top + 1, CardR.Right - 14, CardR.Top + 3);
+  DrawGradientBarGP(C, BarR, FPalette.Accent, FPalette.SecondaryAccent);
 
-  // ZTail badge
+  // Brand emblem centered at top of card
+  DrawBrandLogoGP(C, CX - 19, CardR.Top + 20, 38, FPalette.Accent, FPalette.SecondaryAccent);
+
+  // ZTail title
   C.Brush.Style := bsClear;
   C.Font.Name := PickUIFontName;
-  C.Font.Size := 22;
+  C.Font.Size := 19;
   C.Font.Style := [fsBold];
-  C.Font.Color := FPalette.Accent;
-  R := Rect(CX - 220, CY - 88, CX + 220, CY - 46);
+  C.Font.Color := FPalette.TextPrimary;
+  R := Rect(CardR.Left + 20, CardR.Top + 64, CardR.Right - 20, CardR.Top + 98);
   DrawText(C.Handle, 'ZTail', 5, R, DT_CENTER or DT_VCENTER or DT_SINGLELINE);
 
+  // ZINTL v2 subtitle badge
   C.Font.Size := 8;
   C.Font.Style := [fsBold];
-  C.Font.Color := FPalette.SecondaryAccent;
-  R := Rect(CX - 220, CY - 44, CX + 220, CY - 26);
-  DrawText(C.Handle, 'DESENVOLVIDO POR ZINTL  |  FREEWARE', -1, R,
+  C.Font.Color := FPalette.Accent;
+  R := Rect(CardR.Left + 20, CardR.Top + 98, CardR.Right - 20, CardR.Top + 116);
+  DrawText(C.Handle, 'DESENVOLVIDO POR ZINTL   •   CARBON COMMAND CENTER   •   FREEWARE', -1, R,
     DT_CENTER or DT_VCENTER or DT_SINGLELINE);
 
   C.Font.Size := 10;
   C.Font.Style := [];
   C.Font.Color := FPalette.TextPrimary;
-  R := Rect(CX - 220, CY - 14, CX + 220, CY + 12);
+  R := Rect(CardR.Left + 20, CardR.Top + 128, CardR.Right - 20, CardR.Top + 152);
   DrawText(C.Handle, 'Arraste arquivos de log aqui ou clique para abrir', -1, R,
     DT_CENTER or DT_VCENTER or DT_SINGLELINE);
 
-  C.Font.Size := 9;
+  // Monospace shortcuts panel inside card
+  R := Rect(CardR.Left + 24, CardR.Top + 162, CardR.Right - 24, CardR.Bottom - 18);
+  DrawRoundedRectGP(C, R, 8.0, FPalette.InputBg, FPalette.BorderSubtle, 1.0);
+
+  C.Brush.Style := bsClear;
+  C.Font.Name := PickMonoFontName;
+  C.Font.Size := 8;
   C.Font.Color := FPalette.TextSecondary;
-  R := Rect(CX - 220, CY + 22, CX + 220, CY + 108);
+  InflateRect(R, -12, -10);
   DrawText(C.Handle,
-    'Ctrl+O  Abrir arquivo   |   Ctrl+E  Windows Event Viewer' + sLineBreak +
-    'Ctrl+\  Dividir tela    |   Ctrl+Shift+F  Filtrar em tempo real' + sLineBreak +
-    'Ctrl+F  Buscar (Regex)  |   Ctrl+H  Perfis de Destaque',
+    'Ctrl+O  Abrir arquivo     |   Ctrl+E  Windows Event Viewer' + sLineBreak +
+    'Ctrl+\  Dividir tela      |   Ctrl+Shift+F  Filtro ao vivo' + sLineBreak +
+    'Ctrl+F  Buscar (Regex)    |   Ctrl+H  Perfis de Destaque',
     -1, R, DT_CENTER or DT_WORDBREAK);
 end;
 
