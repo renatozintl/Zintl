@@ -5,7 +5,7 @@
 Visualizador de logs em tempo real inspirado em BareTail / SnakeTail, 100% freeware, nativo Win64 em **um unico executavel** (`bin\ZTail.exe`), sem dependencias externas e sem travar arquivos em uso.
 
 ## Recursos (v1.0)
-- **Executavel unico nativo (Delphi 11 VCL Win64)**: leve (~4,2 MB), ~17 MB de RAM, abertura instantanea, configuracao portatil em `ZTail.json`.
+- **Executavel unico nativo (Delphi 11 VCL Win64)**: leve (~4,5 MB), ~19 MB de RAM, abertura instantanea, configuracao salva automaticamente em `%APPDATA%\ZINTL\ZTail\ZTail.json`.
 - **Tema Escuro (Dark) e Claro (Light)** com barra de titulo nativa do Windows 10/11 (`Ctrl+Shift+D`).
 - **Multiplas Abas + Split View**:
   - Abas customizadas com indicador de atividade em segundo plano (verde-agua = novas linhas; vermelho = erro/alerta).

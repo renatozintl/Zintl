@@ -365,28 +365,25 @@ end;
 
 function TZSettings.ResolveConfigPath: string;
 var
-  ExeDir, PortablePath, TestFile, AppDataDir: string;
-  H: THandle;
+  ExeDir, LegacyPath, AppDataDir: string;
 begin
-  ExeDir := ExtractFilePath(ParamStr(0));
-  PortablePath := TPath.Combine(ExeDir, 'ZTail.json');
-
-  // Prefer portable ZTail.json next to executable if directory is writable
-  if FileExists(PortablePath) then
-    Exit(PortablePath);
-
-  TestFile := TPath.Combine(ExeDir, '.ztail_write_test');
-  H := CreateFile(PChar(TestFile), GENERIC_WRITE, 0, nil, CREATE_ALWAYS,
-    FILE_ATTRIBUTE_HIDDEN or FILE_FLAG_DELETE_ON_CLOSE, 0);
-  if H <> INVALID_HANDLE_VALUE then
-  begin
-    CloseHandle(H);
-    Exit(PortablePath);
-  end;
-
-  AppDataDir := TPath.Combine(TPath.GetHomePath, 'Zintl\ZTail');
+  AppDataDir := TPath.Combine(TPath.GetHomePath, 'ZINTL\ZTail');
   ForceDirectories(AppDataDir);
   Result := TPath.Combine(AppDataDir, 'ZTail.json');
+
+  // One-time migration if user already had a ZTail.json next to the exe
+  if not FileExists(Result) then
+  begin
+    ExeDir := ExtractFilePath(ParamStr(0));
+    LegacyPath := TPath.Combine(ExeDir, 'ZTail.json');
+    if FileExists(LegacyPath) then
+    begin
+      try
+        TFile.Copy(LegacyPath, Result, False);
+      except
+      end;
+    end;
+  end;
 end;
 
 procedure TZSettings.CreateDefaultProfiles;

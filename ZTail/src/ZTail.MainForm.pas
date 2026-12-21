@@ -1355,7 +1355,7 @@ begin
       'com suporte a arquivos gigantes (GBs), zero lock de arquivo, ' +
       'multiplas abas, Split View, perfis de destaque por cor/Regex, ' +
       'filtro instantaneo, bookmarks e inspetor automatico de JSON/XML.' + sLineBreak + sLineBreak +
-      'Configuracao portatil: ' + FSettings.ConfigPath;
+      'Configuracao: ' + FSettings.ConfigPath;
     LblDesc.SetBounds(24, 96, 404, 116);
 
     BtnOk := TZFlatButton.Create(Dlg);
