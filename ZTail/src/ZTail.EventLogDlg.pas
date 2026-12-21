@@ -118,7 +118,7 @@ procedure TEventLogPickerForm.BuildUI;
 begin
   FLblTitle := TLabel.Create(Self);
   FLblTitle.Parent := Self;
-  FLblTitle.Caption := 'Windows Event Viewer  •  Monitoramento em Tempo Real';
+  FLblTitle.Caption := 'Windows Event Viewer  ' + #$2022 + '  Monitoramento em Tempo Real';
   FLblTitle.Font.Size := 12;
   FLblTitle.Font.Style := [fsBold];
   FLblTitle.SetBounds(16, 14, 560, 22);

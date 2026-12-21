@@ -1306,7 +1306,7 @@ begin
     LblAuthor := TLabel.Create(Dlg);
     LblAuthor.Parent := Dlg;
     LblAuthor.Transparent := True;
-    LblAuthor.Caption := 'Desenvolvido por ZINTL  •  100% Freeware';
+    LblAuthor.Caption := 'Desenvolvido por ZINTL  ' + #$2022 + '  100% Freeware';
     LblAuthor.Font.Size := 9;
     LblAuthor.Font.Style := [fsBold];
     LblAuthor.Font.Color := FPalette.Accent;

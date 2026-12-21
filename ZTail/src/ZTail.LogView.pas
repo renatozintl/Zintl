@@ -916,7 +916,7 @@ begin
   C.Font.Style := [fsBold];
   C.Font.Color := FPalette.Accent;
   R := Rect(CardR.Left + 20, CardR.Top + 98, CardR.Right - 20, CardR.Top + 116);
-  DrawText(C.Handle, 'DESENVOLVIDO POR ZINTL   •   CARBON COMMAND CENTER   •   FREEWARE', -1, R,
+  DrawText(C.Handle, 'DESENVOLVIDO POR ZINTL   ' + #$2022 + '   CARBON COMMAND CENTER   ' + #$2022 + '   FREEWARE', -1, R,
     DT_CENTER or DT_VCENTER or DT_SINGLELINE);
 
   C.Font.Size := 10;
