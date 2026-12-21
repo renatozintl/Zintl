@@ -337,7 +337,7 @@ end;
 constructor TZSettings.Create;
 begin
   inherited Create;
-  ThemeMode := tmDark;
+  ThemeMode := tmLight;
   FontName := PickMonoFontName;
   FontSize := 10;
   ShowLineNumbers := True;
@@ -479,13 +479,8 @@ begin
     end;
     try
       Obj := TJSONObject(Root);
-      if Obj.TryGetValue<string>('theme', S) then
-      begin
-        if SameText(S, 'light') then
-          ThemeMode := tmLight
-        else
-          ThemeMode := tmDark;
-      end;
+      // Sempre inicia em modo claro; usuario alterna para escuro quando quiser
+      ThemeMode := tmLight;
       if Obj.TryGetValue<string>('fontName', S) and (S <> '') then FontName := S;
       if Obj.TryGetValue<Integer>('fontSize', N) and (N >= 7) and (N <= 28) then FontSize := N;
       if Obj.TryGetValue<Boolean>('showLineNumbers', B) then ShowLineNumbers := B;
