@@ -1,0 +1,85 @@
+/* ============================================================================
+ * ZINTL v2 - Carbon Command Center Tokens (Web / HTML / CSS)
+ * Derivado de ZTail.Theme.pas + ZTail.Icons.pas
+ * ============================================================================ */
+
+:root {
+  color-scheme: dark light;
+
+  /* Tema Claro (Crisp Clean Light) */
+  --z-fundo: #f6f7fa;
+  --z-grid-dot: rgba(15, 23, 42, 0.06);
+  --z-halo: rgba(234, 88, 12, 0.06);
+  --z-nav-bg: rgba(255, 255, 255, 0.86);
+  --z-cartao: #ffffff;
+  --z-elevado: #eef0f5;
+  --z-input: #ffffff;
+  --z-borda: #c4ccda;
+  --z-borda-sutil: #e2e6ef;
+
+  --z-texto: #0f172a;
+  --z-texto-sec: #475569;
+  --z-texto-muted: #64748b;
+
+  --z-acento: #ea580c;
+  --z-acento-2: #f97316;
+  --z-acento-tinta: #ffffff;
+  --z-acento-suave: rgba(234, 88, 12, 0.11);
+  --z-acento-glow: rgba(234, 88, 12, 0.22);
+  --z-ambar: #d97706;
+  --z-ambar-tinta: #ffffff;
+
+  --z-ok: #059669;
+  --z-ok-fundo: rgba(5, 150, 105, 0.12);
+  --z-aviso: #b45309;
+  --z-aviso-fundo: rgba(217, 119, 6, 0.13);
+  --z-erro: #dc2626;
+  --z-erro-fundo: rgba(220, 38, 38, 0.11);
+  --z-erro-tinta: #ffffff;
+  --z-info: #2563eb;
+  --z-info-fundo: rgba(37, 99, 235, 0.11);
+
+  --z-sombra: 0 4px 20px rgba(15, 23, 42, 0.06);
+  --z-veu: rgba(11, 13, 18, 0.58);
+
+  --z-fonte-ui: 'Segoe UI Variable Text', 'Segoe UI', Tahoma, system-ui, sans-serif;
+  --z-fonte-mono: 'Cascadia Mono', 'JetBrains Mono', Consolas, monospace;
+}
+
+/* Tema Escuro (Carbon Dark - padrao ZINTL) */
+:root[data-tema="escuro"] {
+  --z-fundo: #0b0d12;
+  --z-grid-dot: rgba(245, 248, 255, 0.055);
+  --z-halo: rgba(255, 115, 15, 0.09);
+  --z-nav-bg: rgba(17, 20, 28, 0.82);
+  --z-cartao: #11141c;
+  --z-elevado: #1a1f2c;
+  --z-input: #0d1017;
+  --z-borda: #343d52;
+  --z-borda-sutil: #232a3a;
+
+  --z-texto: #f5f8ff;
+  --z-texto-sec: #b9c4d8;
+  --z-texto-muted: #7c89a2;
+
+  --z-acento: #ff730f;
+  --z-acento-2: #ff9138;
+  --z-acento-tinta: #ffffff;
+  --z-acento-suave: rgba(255, 115, 15, 0.14);
+  --z-acento-glow: rgba(255, 115, 15, 0.30);
+  --z-ambar: #ffba2e;
+  --z-ambar-tinta: #1a1200;
+
+  --z-ok: #34d399;
+  --z-ok-fundo: rgba(52, 211, 153, 0.13);
+  --z-aviso: #ffba2e;
+  --z-aviso-fundo: rgba(255, 186, 46, 0.14);
+  --z-erro: #ff5c5c;
+  --z-erro-fundo: rgba(255, 92, 92, 0.14);
+  --z-erro-tinta: #ffffff;
+  --z-info: #60afff;
+  --z-info-fundo: rgba(96, 175, 255, 0.14);
+
+  --z-sombra: 0 10px 30px rgba(0, 0, 0, 0.45);
+  --z-veu: rgba(4, 6, 10, 0.78);
+}
